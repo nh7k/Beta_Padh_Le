@@ -1,15 +1,29 @@
 openapi: 3.1.0
 info:
-  # Do not change the title, if the title changes, the import paths will be broken
   title: Api
   version: 0.1.0
-  description: API specification
+  description: Library Management System API
 servers:
   - url: /api
     description: Base API path
 tags:
   - name: health
     description: Health operations
+  - name: auth
+    description: Authentication operations
+  - name: books
+    description: Book operations
+  - name: issues
+    description: Issue operations
+  - name: users
+    description: User operations
+  - name: fines
+    description: Fine operations
+  - name: reservations
+    description: Reservation operations
+  - name: dashboard
+    description: Dashboard stats
+
 paths:
   /healthz:
     get:
@@ -24,7 +38,661 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/HealthStatus"
+
+  /auth/register:
+    post:
+      operationId: registerUser
+      tags: [auth]
+      summary: Register new user
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/RegisterBody"
+      responses:
+        "201":
+          description: User created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AuthResponse"
+        "400":
+          description: Invalid input
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
+  /auth/login:
+    post:
+      operationId: loginUser
+      tags: [auth]
+      summary: Login user
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/LoginBody"
+      responses:
+        "200":
+          description: Login successful
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AuthResponse"
+        "401":
+          description: Invalid credentials
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
+  /auth/me:
+    get:
+      operationId: getMe
+      tags: [auth]
+      summary: Get current user profile
+      security:
+        - bearerAuth: []
+      responses:
+        "200":
+          description: User profile
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/User"
+        "401":
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
+  /books:
+    get:
+      operationId: listBooks
+      tags: [books]
+      summary: List all books with filters
+      parameters:
+        - name: search
+          in: query
+          schema:
+            type: string
+        - name: category
+          in: query
+          schema:
+            type: string
+        - name: available
+          in: query
+          schema:
+            type: string
+        - name: page
+          in: query
+          schema:
+            type: string
+        - name: limit
+          in: query
+          schema:
+            type: string
+      responses:
+        "200":
+          description: List of books
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/BooksListResponse"
+    post:
+      operationId: createBook
+      tags: [books]
+      summary: Add new book (Admin only)
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateBookBody"
+      responses:
+        "201":
+          description: Book created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Book"
+
+  /books/categories:
+    get:
+      operationId: getBookCategories
+      tags: [books]
+      summary: Get all categories
+      responses:
+        "200":
+          description: Categories list
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/CategoriesResponse"
+
+  /books/featured:
+    get:
+      operationId: getFeaturedBooks
+      tags: [books]
+      summary: Get featured/trending books
+      responses:
+        "200":
+          description: Featured books
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Book"
+
+  /books/{id}:
+    get:
+      operationId: getBook
+      tags: [books]
+      summary: Get book by ID
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Book detail
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Book"
+        "404":
+          description: Not found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+    put:
+      operationId: updateBook
+      tags: [books]
+      summary: Update book (Admin only)
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/UpdateBookBody"
+      responses:
+        "200":
+          description: Book updated
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Book"
+    delete:
+      operationId: deleteBook
+      tags: [books]
+      summary: Delete book (Admin only)
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "204":
+          description: Deleted
+
+  /issues:
+    get:
+      operationId: listIssues
+      tags: [issues]
+      summary: List all issues (Admin)
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: status
+          in: query
+          schema:
+            type: string
+        - name: page
+          in: query
+          schema:
+            type: string
+        - name: limit
+          in: query
+          schema:
+            type: string
+      responses:
+        "200":
+          description: List of issues
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/IssuesListResponse"
+    post:
+      operationId: createIssue
+      tags: [issues]
+      summary: Issue a book (Admin)
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateIssueBody"
+      responses:
+        "201":
+          description: Issue created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Issue"
+
+  /issues/my-issues:
+    get:
+      operationId: getMyIssues
+      tags: [issues]
+      summary: Get student's issued books
+      security:
+        - bearerAuth: []
+      responses:
+        "200":
+          description: Student's issues
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Issue"
+
+  /issues/overdue:
+    get:
+      operationId: getOverdueIssues
+      tags: [issues]
+      summary: Get all overdue issues (Admin)
+      security:
+        - bearerAuth: []
+      responses:
+        "200":
+          description: Overdue issues
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Issue"
+
+  /issues/{id}/return:
+    put:
+      operationId: returnBook
+      tags: [issues]
+      summary: Return a book (Admin)
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: false
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ReturnBookBody"
+      responses:
+        "200":
+          description: Book returned
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Issue"
+
+  /issues/{id}/renew:
+    put:
+      operationId: renewIssue
+      tags: [issues]
+      summary: Renew a book
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Issue renewed
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Issue"
+
+  /users:
+    get:
+      operationId: listUsers
+      tags: [users]
+      summary: List all users (Admin)
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: search
+          in: query
+          schema:
+            type: string
+        - name: role
+          in: query
+          schema:
+            type: string
+      responses:
+        "200":
+          description: List of users
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/User"
+
+  /users/{id}:
+    get:
+      operationId: getUser
+      tags: [users]
+      summary: Get user by ID (Admin)
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: User profile
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/User"
+    put:
+      operationId: updateUser
+      tags: [users]
+      summary: Update user (Admin)
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/UpdateUserBody"
+      responses:
+        "200":
+          description: User updated
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/User"
+
+  /fines:
+    get:
+      operationId: listFines
+      tags: [fines]
+      summary: List all fines (Admin)
+      security:
+        - bearerAuth: []
+      responses:
+        "200":
+          description: List of fines
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Fine"
+
+  /fines/my-fines:
+    get:
+      operationId: getMyFines
+      tags: [fines]
+      summary: Get student's fines
+      security:
+        - bearerAuth: []
+      responses:
+        "200":
+          description: Student's fines
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Fine"
+
+  /fines/summary:
+    get:
+      operationId: getFinesSummary
+      tags: [fines]
+      summary: Fine collection stats (Admin)
+      security:
+        - bearerAuth: []
+      responses:
+        "200":
+          description: Fine summary
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/FinesSummary"
+
+  /fines/{id}/pay:
+    post:
+      operationId: payFine
+      tags: [fines]
+      summary: Mark fine as paid (Admin)
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Fine paid
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Fine"
+
+  /fines/{id}/waive:
+    post:
+      operationId: waiveFine
+      tags: [fines]
+      summary: Waive fine (Admin)
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Fine waived
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Fine"
+
+  /reservations:
+    get:
+      operationId: listReservations
+      tags: [reservations]
+      summary: List all reservations (Admin)
+      security:
+        - bearerAuth: []
+      responses:
+        "200":
+          description: Reservations
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Reservation"
+    post:
+      operationId: createReservation
+      tags: [reservations]
+      summary: Reserve a book (Student)
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateReservationBody"
+      responses:
+        "201":
+          description: Reservation created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Reservation"
+
+  /reservations/my-reservations:
+    get:
+      operationId: getMyReservations
+      tags: [reservations]
+      summary: Get student's reservations
+      security:
+        - bearerAuth: []
+      responses:
+        "200":
+          description: Student's reservations
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Reservation"
+
+  /reservations/{id}:
+    delete:
+      operationId: cancelReservation
+      tags: [reservations]
+      summary: Cancel reservation
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "204":
+          description: Cancelled
+
+  /reservations/{id}/fulfill:
+    put:
+      operationId: fulfillReservation
+      tags: [reservations]
+      summary: Fulfill reservation (Admin)
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Reservation fulfilled
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Reservation"
+
+  /dashboard/stats:
+    get:
+      operationId: getDashboardStats
+      tags: [dashboard]
+      summary: Get admin dashboard stats
+      security:
+        - bearerAuth: []
+      responses:
+        "200":
+          description: Dashboard stats
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/DashboardStats"
+
+  /dashboard/activity:
+    get:
+      operationId: getRecentActivity
+      tags: [dashboard]
+      summary: Get recent activity feed
+      security:
+        - bearerAuth: []
+      responses:
+        "200":
+          description: Recent activity
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/ActivityItem"
+
+  /dashboard/student-stats:
+    get:
+      operationId: getStudentDashboardStats
+      tags: [dashboard]
+      summary: Get student dashboard stats
+      security:
+        - bearerAuth: []
+      responses:
+        "200":
+          description: Student stats
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/StudentStats"
+
 components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+
   schemas:
     HealthStatus:
       type: object
@@ -34,3 +702,504 @@ components:
       required:
         - status
 
+    ErrorResponse:
+      type: object
+      properties:
+        error:
+          type: string
+      required:
+        - error
+
+    RegisterBody:
+      type: object
+      properties:
+        name:
+          type: string
+        email:
+          type: string
+        password:
+          type: string
+        role:
+          type: string
+          enum: [admin, student]
+        studentId:
+          type: ["string", "null"]
+        department:
+          type: ["string", "null"]
+        phone:
+          type: ["string", "null"]
+      required:
+        - name
+        - email
+        - password
+
+    LoginBody:
+      type: object
+      properties:
+        email:
+          type: string
+        password:
+          type: string
+      required:
+        - email
+        - password
+
+    AuthResponse:
+      type: object
+      properties:
+        token:
+          type: string
+        user:
+          $ref: "#/components/schemas/User"
+      required:
+        - token
+        - user
+
+    User:
+      type: object
+      properties:
+        id:
+          type: integer
+        name:
+          type: string
+        email:
+          type: string
+        role:
+          type: string
+          enum: [admin, student]
+        studentId:
+          type: ["string", "null"]
+        department:
+          type: ["string", "null"]
+        phone:
+          type: ["string", "null"]
+        isActive:
+          type: boolean
+        maxBooksAllowed:
+          type: integer
+        createdAt:
+          type: string
+          format: date-time
+      required:
+        - id
+        - name
+        - email
+        - role
+        - isActive
+        - maxBooksAllowed
+        - createdAt
+
+    Book:
+      type: object
+      properties:
+        id:
+          type: integer
+        title:
+          type: string
+        author:
+          type: string
+        isbn:
+          type: string
+        category:
+          type: string
+        description:
+          type: ["string", "null"]
+        coverImage:
+          type: ["string", "null"]
+        totalCopies:
+          type: integer
+        availableCopies:
+          type: integer
+        publisher:
+          type: ["string", "null"]
+        publishedYear:
+          type: ["integer", "null"]
+        language:
+          type: string
+        pages:
+          type: ["integer", "null"]
+        qrCode:
+          type: ["string", "null"]
+        ratingAverage:
+          type: number
+        ratingCount:
+          type: integer
+        isActive:
+          type: boolean
+        shelf:
+          type: ["string", "null"]
+        row:
+          type: ["string", "null"]
+        createdAt:
+          type: string
+          format: date-time
+      required:
+        - id
+        - title
+        - author
+        - isbn
+        - category
+        - totalCopies
+        - availableCopies
+        - language
+        - ratingAverage
+        - ratingCount
+        - isActive
+        - createdAt
+
+    CreateBookBody:
+      type: object
+      properties:
+        title:
+          type: string
+        author:
+          type: string
+        isbn:
+          type: string
+        category:
+          type: string
+        description:
+          type: ["string", "null"]
+        coverImage:
+          type: ["string", "null"]
+        totalCopies:
+          type: integer
+        publisher:
+          type: ["string", "null"]
+        publishedYear:
+          type: ["integer", "null"]
+        language:
+          type: string
+        pages:
+          type: ["integer", "null"]
+        shelf:
+          type: ["string", "null"]
+        row:
+          type: ["string", "null"]
+      required:
+        - title
+        - author
+        - isbn
+        - category
+        - totalCopies
+        - language
+
+    UpdateBookBody:
+      type: object
+      properties:
+        title:
+          type: string
+        author:
+          type: string
+        category:
+          type: string
+        description:
+          type: ["string", "null"]
+        coverImage:
+          type: ["string", "null"]
+        totalCopies:
+          type: integer
+        availableCopies:
+          type: integer
+        publisher:
+          type: ["string", "null"]
+        publishedYear:
+          type: ["integer", "null"]
+        language:
+          type: string
+        pages:
+          type: ["integer", "null"]
+        shelf:
+          type: ["string", "null"]
+        row:
+          type: ["string", "null"]
+        isActive:
+          type: boolean
+
+    BooksListResponse:
+      type: object
+      properties:
+        books:
+          type: array
+          items:
+            $ref: "#/components/schemas/Book"
+        total:
+          type: integer
+        page:
+          type: integer
+        totalPages:
+          type: integer
+      required:
+        - books
+        - total
+        - page
+        - totalPages
+
+    CategoriesResponse:
+      type: object
+      properties:
+        categories:
+          type: array
+          items:
+            type: string
+      required:
+        - categories
+
+    Issue:
+      type: object
+      properties:
+        id:
+          type: integer
+        bookId:
+          type: integer
+        userId:
+          type: integer
+        issueDate:
+          type: string
+          format: date-time
+        dueDate:
+          type: string
+          format: date-time
+        returnDate:
+          type: ["string", "null"]
+          format: date-time
+        status:
+          type: string
+          enum: [issued, returned, overdue, lost]
+        renewalCount:
+          type: integer
+        maxRenewals:
+          type: integer
+        notes:
+          type: ["string", "null"]
+        book:
+          $ref: "#/components/schemas/Book"
+        user:
+          $ref: "#/components/schemas/User"
+        createdAt:
+          type: string
+          format: date-time
+      required:
+        - id
+        - bookId
+        - userId
+        - issueDate
+        - dueDate
+        - status
+        - renewalCount
+        - maxRenewals
+        - createdAt
+
+    CreateIssueBody:
+      type: object
+      properties:
+        bookId:
+          type: integer
+        userId:
+          type: integer
+        notes:
+          type: ["string", "null"]
+      required:
+        - bookId
+        - userId
+
+    ReturnBookBody:
+      type: object
+      properties:
+        notes:
+          type: ["string", "null"]
+
+    IssuesListResponse:
+      type: object
+      properties:
+        issues:
+          type: array
+          items:
+            $ref: "#/components/schemas/Issue"
+        total:
+          type: integer
+      required:
+        - issues
+        - total
+
+    Fine:
+      type: object
+      properties:
+        id:
+          type: integer
+        issueId:
+          type: integer
+        userId:
+          type: integer
+        amount:
+          type: number
+        reason:
+          type: string
+          enum: [overdue, damage, lost]
+        status:
+          type: string
+          enum: [pending, paid, waived]
+        paidAt:
+          type: ["string", "null"]
+          format: date-time
+        issue:
+          $ref: "#/components/schemas/Issue"
+        user:
+          $ref: "#/components/schemas/User"
+        createdAt:
+          type: string
+          format: date-time
+      required:
+        - id
+        - issueId
+        - userId
+        - amount
+        - reason
+        - status
+        - createdAt
+
+    FinesSummary:
+      type: object
+      properties:
+        totalCollected:
+          type: number
+        totalPending:
+          type: number
+        totalWaived:
+          type: number
+        totalFines:
+          type: integer
+      required:
+        - totalCollected
+        - totalPending
+        - totalWaived
+        - totalFines
+
+    Reservation:
+      type: object
+      properties:
+        id:
+          type: integer
+        bookId:
+          type: integer
+        userId:
+          type: integer
+        reservedAt:
+          type: string
+          format: date-time
+        expiresAt:
+          type: string
+          format: date-time
+        status:
+          type: string
+          enum: [active, fulfilled, cancelled, expired]
+        book:
+          $ref: "#/components/schemas/Book"
+        user:
+          $ref: "#/components/schemas/User"
+        createdAt:
+          type: string
+          format: date-time
+      required:
+        - id
+        - bookId
+        - userId
+        - reservedAt
+        - expiresAt
+        - status
+        - createdAt
+
+    CreateReservationBody:
+      type: object
+      properties:
+        bookId:
+          type: integer
+      required:
+        - bookId
+
+    UpdateUserBody:
+      type: object
+      properties:
+        name:
+          type: string
+        phone:
+          type: ["string", "null"]
+        department:
+          type: ["string", "null"]
+        maxBooksAllowed:
+          type: integer
+        isActive:
+          type: boolean
+
+    DashboardStats:
+      type: object
+      properties:
+        totalBooks:
+          type: integer
+        totalUsers:
+          type: integer
+        activeIssues:
+          type: integer
+        overdueIssues:
+          type: integer
+        finesCollectedToday:
+          type: number
+        issuesThisMonth:
+          type: integer
+        returnsThisMonth:
+          type: integer
+        newRegistrationsThisWeek:
+          type: integer
+      required:
+        - totalBooks
+        - totalUsers
+        - activeIssues
+        - overdueIssues
+        - finesCollectedToday
+        - issuesThisMonth
+        - returnsThisMonth
+        - newRegistrationsThisWeek
+
+    ActivityItem:
+      type: object
+      properties:
+        id:
+          type: integer
+        type:
+          type: string
+          enum: [issue, return, reservation, fine, registration]
+        description:
+          type: string
+        userName:
+          type: string
+        bookTitle:
+          type: ["string", "null"]
+        timestamp:
+          type: string
+          format: date-time
+      required:
+        - id
+        - type
+        - description
+        - userName
+        - timestamp
+
+    StudentStats:
+      type: object
+      properties:
+        activeIssues:
+          type: integer
+        pendingFines:
+          type: number
+        activeReservations:
+          type: integer
+        booksReadThisMonth:
+          type: integer
+        overdueCount:
+          type: integer
+      required:
+        - activeIssues
+        - pendingFines
+        - activeReservations
+        - booksReadThisMonth
+        - overdueCount
