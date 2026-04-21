@@ -1,417 +1,303 @@
-# Library Manager - Full Setup Guide
+# 📚 NexusLMS — Library Management System
 
-This is a full-stack library management system built with Node.js/Express backend, React/Vite frontend, and PostgreSQL database.
+<div align="center">
 
-## Project Structure
+![NexusLMS Banner](https://img.shields.io/badge/NexusLMS-Library%20Management%20System-6366f1?style=for-the-badge&logo=bookstack&logoColor=white)
+
+[![Node.js](https://img.shields.io/badge/Node.js-22.x-339933?style=flat-square&logo=node.js&logoColor=white)](https://nodejs.org/)
+[![React](https://img.shields.io/badge/React-18.x-61DAFB?style=flat-square&logo=react&logoColor=black)](https://reactjs.org/)
+[![MongoDB](https://img.shields.io/badge/MongoDB-Atlas-47A248?style=flat-square&logo=mongodb&logoColor=white)](https://www.mongodb.com/)
+[![TypeScript](https://img.shields.io/badge/TypeScript-5.x-3178C6?style=flat-square&logo=typescript&logoColor=white)](https://www.typescriptlang.org/)
+[![pnpm](https://img.shields.io/badge/pnpm-10.x-F69220?style=flat-square&logo=pnpm&logoColor=white)](https://pnpm.io/)
+
+A powerful, modern, full-stack Library Management System for universities and colleges.
+Track books, manage issues, automate fines, and delight your readers.
+
+</div>
+
+---
+
+## ✨ Features
+
+- 🔐 **Role-Based Access** — Separate dashboards for Admin and Students
+- 📖 **Book Management** — Add, edit, search, and track books with QR codes
+- 📋 **Issue & Return** — Students can issue books online, admins manage returns
+- 🔖 **Reservations** — Reserve books with 48-hour hold system
+- 💰 **Fine Management** — Automatic fine calculation for overdue books
+- 📊 **Dashboard Analytics** — Real-time stats and activity feed
+- 🌙 **Dark UI** — Beautiful purple gradient dark theme
+
+---
+
+## 🛠️ Tech Stack
+
+| Layer | Technology |
+|-------|-----------|
+| Frontend | React 18, TypeScript, Vite, Tailwind CSS |
+| Backend | Node.js, Express 5, TypeScript |
+| Database | MongoDB Atlas (Mongoose) |
+| Auth | JWT (JSON Web Tokens) |
+| Package Manager | pnpm (workspace monorepo) |
+| UI Components | shadcn/ui, Framer Motion, Lucide Icons |
+
+---
+
+## 📁 Project Structure
 
 ```
-Library-Manager/
+NexusLMS/
 ├── artifacts/
-│   ├── api-server/          # Backend API (Node.js/Express)
-│   ├── library-app/         # Frontend (React/Vite)
-│   └── mockup-sandbox/      # UI Component preview
+│   ├── api-server/          # Backend (Node.js + Express)
+│   │   ├── src/
+│   │   │   ├── routes/      # API routes
+│   │   │   │   ├── auth.ts
+│   │   │   │   ├── books.ts
+│   │   │   │   ├── issues.ts
+│   │   │   │   ├── reservations.ts
+│   │   │   │   ├── fines.ts
+│   │   │   │   ├── users.ts
+│   │   │   │   └── dashboard.ts
+│   │   │   ├── lib/
+│   │   │   │   └── auth.ts
+│   │   │   └── index.ts
+│   │   └── .env             # Backend env variables (YOU CREATE THIS)
+│   │
+│   └── library-app/         # Frontend (React + Vite)
+│       ├── src/
+│       │   ├── pages/
+│       │   │   ├── admin/
+│       │   │   ├── student/
+│       │   │   ├── login.tsx
+│       │   │   ├── register.tsx
+│       │   │   └── landing.tsx
+│       │   ├── components/
+│       │   └── lib/
+│       │       └── auth.tsx
+│       └── .env             # Frontend env variables (YOU CREATE THIS)
+│
 ├── lib/
-│   ├── db/                  # Database schema & migrations (Drizzle ORM)
-│   ├── api-spec/            # OpenAPI specification
-│   ├── api-client-react/    # React API client
+│   ├── db/                  # MongoDB Mongoose Models
+│   ├── api-client-react/    # Auto-generated API client
 │   └── api-zod/             # Zod validation schemas
-└── scripts/                 # Utility scripts
+│
+├── package.json
+├── pnpm-workspace.yaml
+└── README.md
 ```
 
 ---
 
-## Prerequisites
+## 🚀 Getting Started
 
-Before getting started, ensure you have the following installed:
+### Prerequisites
 
-- **Node.js** (v18 or higher) - [Download](https://nodejs.org/)
-- **pnpm** (v8 or higher) - Install globally: `npm install -g pnpm`
-- **PostgreSQL** (v12 or higher) - [Download](https://www.postgresql.org/download/)
-- **Git** - [Download](https://git-scm.com/)
+- **Node.js** v18+ → [Download](https://nodejs.org/)
+- **pnpm** package manager:
+  ```bash
+  npm install -g pnpm
+  ```
+- **MongoDB Atlas** account (free) → [Sign up](https://cloud.mongodb.com)
 
 ---
 
-## Step 1: Install Packages
-
-This is a **monorepo** project using **pnpm workspaces**. All packages are managed together.
-
-### Install all dependencies:
+### Step 1 — Clone the Repository
 
 ```bash
-# Navigate to project root
-cd Library-Manager
-
-# Install all packages for all workspaces
-pnpm install
+git clone https://github.com/YOUR_USERNAME/YOUR_REPO_NAME.git
+cd YOUR_REPO_NAME
 ```
-
-This command will:
-
-- Install dependencies for the root workspace
-- Install dependencies for `artifacts/api-server`
-- Install dependencies for `artifacts/library-app`
-- Install dependencies for `lib/db`
-- Install dependencies for `lib/api-spec`
-- Install dependencies for `lib/api-client-react`
-- Install dependencies for `lib/api-zod`
-- Install dependencies for `scripts`
 
 ---
 
-## Step 2: Environment Setup
+### Step 2 — Fix Windows Compatibility (Windows only)
 
-### 2.1 Create `.env.local` file for Backend (API Server)
+```cmd
+node -e "const fs=require('fs'); const p=JSON.parse(fs.readFileSync('package.json','utf8')); delete p.scripts.preinstall; fs.writeFileSync('package.json',JSON.stringify(p,null,2));"
+```
 
-Create a file at `artifacts/api-server/.env.local`:
+---
+
+### Step 3 — Install Dependencies
+
+```bash
+pnpm i --shamefully-hoist
+```
+
+---
+
+### Step 4 — Setup MongoDB Atlas
+
+1. Go to [cloud.mongodb.com](https://cloud.mongodb.com) and sign in
+2. Create a free **Cluster** (M0 free tier)
+3. Go to **Security → Database Access** → Add a user with username & password
+4. Go to **Security → Network Access** → Add IP → **Allow Access from Anywhere** (`0.0.0.0/0`)
+5. Go to **Cluster** → **Connect** → **Drivers** → Copy connection string:
+   ```
+   mongodb+srv://username:password@cluster0.xxxxx.mongodb.net/?appName=Cluster0
+   ```
+
+---
+
+### Step 5 — Create Environment Files
+
+#### Backend `.env` → `artifacts/api-server/.env`
 
 ```env
-# Database Configuration
-DATABASE_URL=postgresql://username:password@localhost:5432/library_manager
-
-# Server Configuration
-PORT=5000
-NODE_ENV=development
-
-# JWT Configuration (for authentication)
-JWT_SECRET=your-super-secret-jwt-key-here-change-this-in-production
-
-# CORS Configuration
-CORS_ORIGIN=http://localhost:5173
-
-# Logger Configuration
-LOG_LEVEL=debug
+MONGODB_URI=mongodb+srv://YOUR_USERNAME:YOUR_PASSWORD@cluster0.xxxxx.mongodb.net/library?retryWrites=true&w=majority&appName=Cluster0
+PORT=3001
 ```
 
-**Environment Variables Explanation:**
+Run this command (replace values with yours):
 
-| Variable       | Description                           | Example                                                 |
-| -------------- | ------------------------------------- | ------------------------------------------------------- |
-| `DATABASE_URL` | PostgreSQL connection string          | `postgresql://user:pass@localhost:5432/library_manager` |
-| `PORT`         | Backend server port                   | `5000`                                                  |
-| `NODE_ENV`     | Environment mode                      | `development` or `production`                           |
-| `JWT_SECRET`   | Secret key for signing JWT tokens     | Any long random string                                  |
-| `CORS_ORIGIN`  | Frontend URL allowed to make requests | `http://localhost:5173`                                 |
-| `LOG_LEVEL`    | Logging verbosity                     | `debug`, `info`, `warn`, `error`                        |
+```cmd
+node -e "require('fs').writeFileSync('artifacts\\api-server\\.env', 'MONGODB_URI=mongodb+srv://YOUR_USERNAME:YOUR_PASSWORD@cluster0.xxxxx.mongodb.net/library?retryWrites=true&w=majority&appName=Cluster0\nPORT=3001\n')"
+```
 
-### 2.2 Create `.env.local` file for Frontend (React App)
-
-Create a file at `artifacts/library-app/.env.local`:
+#### Frontend `.env` → `artifacts/library-app/.env`
 
 ```env
-# API Configuration
-VITE_API_BASE_URL=http://localhost:5000/api
-
-# App Configuration
-VITE_APP_NAME=Library Manager
-VITE_APP_VERSION=1.0.0
+PORT=5173
+BASE_PATH=/
+VITE_API_URL=http://localhost:3001
 ```
 
-**Environment Variables Explanation:**
+Run this command:
 
-| Variable            | Description              | Example                     |
-| ------------------- | ------------------------ | --------------------------- |
-| `VITE_API_BASE_URL` | Backend API base URL     | `http://localhost:5000/api` |
-| `VITE_APP_NAME`     | Application display name | `Library Manager`           |
-| `VITE_APP_VERSION`  | Application version      | `1.0.0`                     |
-
-### 2.3 Database Setup
-
-Before running the backend, create the PostgreSQL database:
-
-```bash
-# Using PostgreSQL CLI
-psql -U postgres
-
-# Inside PostgreSQL prompt:
-CREATE DATABASE library_manager;
-\q
+```cmd
+node -e "require('fs').writeFileSync('artifacts\\library-app\\.env', 'PORT=5173\nBASE_PATH=/\nVITE_API_URL=http://localhost:3001\n')"
 ```
 
-Or use your PostgreSQL GUI tool (pgAdmin, DBeaver, etc.) to create a database named `library_manager`.
+#### What Each Variable Does
+
+**Backend:**
+
+| Variable | Example | Description |
+|----------|---------|-------------|
+| `MONGODB_URI` | `mongodb+srv://user:pass@...` | MongoDB Atlas connection string |
+| `PORT` | `3001` | Port the backend API runs on |
+
+**Frontend:**
+
+| Variable | Example | Description |
+|----------|---------|-------------|
+| `PORT` | `5173` | Port the frontend dev server runs on |
+| `BASE_PATH` | `/` | Base URL path for the React app |
+| `VITE_API_URL` | `http://localhost:3001` | Backend API URL the frontend calls |
 
 ---
 
-## Step 3: Run Database Migrations
+## ▶️ Running the Project
 
-This sets up all necessary tables in your database.
+Open **two terminals** simultaneously.
 
-```bash
-# From project root
-cd lib/db
-
-# Run migrations
-pnpm run migrate
-```
-
-Or from the project root:
+### Terminal 1 — Backend
 
 ```bash
-pnpm --filter db run migrate
+pnpm --filter api-server dev
 ```
 
----
+✅ You should see:
+```
+MongoDB connected successfully
+Server listening on port 3001
+```
 
-## Step 4: Run Backend Server
-
-### Start the API Server (development mode)
+### Terminal 2 — Frontend
 
 ```bash
-# From project root
-cd artifacts/api-server
-
-# Start the server with auto-reload
-pnpm run dev
+pnpm --filter library-app dev
 ```
 
-Or from the project root:
-
-```bash
-pnpm --filter api-server run dev
+✅ You should see:
+```
+VITE ready
+Local: http://localhost:5173/
 ```
 
-**Expected Output:**
+### Open in Browser
 
 ```
-Server is running on port 5000
-Database connected successfully
-```
-
-The backend will be available at: `http://localhost:5000`
-
----
-
-## Step 5: Run Frontend Application
-
-### Start the React App (in a new terminal)
-
-```bash
-# From project root
-cd artifacts/library-app
-
-# Start development server
-pnpm run dev
-```
-
-Or from the project root:
-
-```bash
-pnpm --filter library-app run dev
-```
-
-**Expected Output:**
-
-```
-VITE v5.x.x  ready in xxx ms
-
-➜  Local:   http://localhost:5173/
-```
-
-The frontend will be available at: `http://localhost:5173`
-
----
-
-## Running Everything at Once
-
-### Option 1: Multiple Terminal Windows (Recommended for Development)
-
-1. **Terminal 1 - Backend:**
-
-   ```bash
-   pnpm --filter api-server run dev
-   ```
-
-2. **Terminal 2 - Frontend:**
-   ```bash
-   pnpm --filter library-app run dev
-   ```
-
-### Option 2: Parallel with pnpm (Experimental)
-
-```bash
-pnpm --recursive run dev
+http://localhost:5173
 ```
 
 ---
 
-## Available Commands
+## 🔑 Demo Credentials
 
-### Root Level Commands
+| Role | Email | Password |
+|------|-------|----------|
+| 👑 Admin | admin2@library.edu | admin123 |
+| 🎓 Student | student@library.edu | student123 |
 
-```bash
-# Install dependencies for all workspaces
-pnpm install
+---
 
-# Build all packages
-pnpm run build
+## 🔧 Common Errors & Fixes
 
-# Run all dev servers
-pnpm --recursive run dev
-
-# Run tests in all packages
-pnpm --recursive run test
+### ❌ `sh is not recognized` (Windows)
+```cmd
+node -e "const fs=require('fs'); const p=JSON.parse(fs.readFileSync('package.json','utf8')); delete p.scripts.preinstall; fs.writeFileSync('package.json',JSON.stringify(p,null,2));"
 ```
 
-### Backend Commands (api-server)
+### ❌ `MONGODB_URI must be set`
+Create `artifacts/api-server/.env` with your MongoDB connection string (see Step 5).
 
-```bash
-# Development with hot-reload
-pnpm --filter api-server run dev
+### ❌ `PORT environment variable is required`
+Create `artifacts/library-app/.env` with `PORT=5173` (see Step 5).
 
-# Build for production
-pnpm --filter api-server run build
-
-# Start production build
-pnpm --filter api-server run start
-
-# Run tests
-pnpm --filter api-server run test
+### ❌ `EADDRINUSE: address already in use :::3001`
+```cmd
+for /f "tokens=5" %a in ('netstat -ano ^| findstr :3001') do taskkill /PID %a /F
 ```
 
-### Frontend Commands (library-app)
-
-```bash
-# Development with hot-reload
-pnpm --filter library-app run dev
-
-# Build for production
-pnpm --filter library-app run build
-
-# Preview production build
-pnpm --filter library-app run preview
-
-# Run tests
-pnpm --filter library-app run test
+### ❌ `Cannot find module @rollup/rollup-win32-x64-msvc`
+```cmd
+taskkill /F /IM node.exe
+rd /s /q node_modules
+pnpm i --shamefully-hoist
 ```
 
-### Database Commands (db)
-
-```bash
-# Run migrations
-pnpm --filter db run migrate
-
-# Generate schema types
-pnpm --filter db run generate
+### ❌ `Failed to load PostCSS config`
+```cmd
+node -e "require('fs').writeFileSync('artifacts\\library-app\\postcss.config.js', 'export default { plugins: { tailwindcss: {}, autoprefixer: {} } };\n')"
 ```
 
 ---
 
-## API Documentation
+## ✅ Quick Start Checklist
 
-Once the backend is running, you can access:
-
-- **API Docs (Swagger/OpenAPI):** `http://localhost:5000/api-docs`
-- **API Base:** `http://localhost:5000/api`
-
-Key endpoints:
-
-- `GET /api/health` - Health check
-- `POST /api/auth/register` - User registration
-- `POST /api/auth/login` - User login
-- `GET /api/books` - Get all books
-- `GET /api/users` - Get all users
+- [ ] Node.js v18+ installed
+- [ ] pnpm installed
+- [ ] Repository cloned
+- [ ] Windows fix applied (Step 2)
+- [ ] `pnpm i --shamefully-hoist` completed
+- [ ] MongoDB Atlas cluster running
+- [ ] `artifacts/api-server/.env` created
+- [ ] `artifacts/library-app/.env` created
+- [ ] Backend running on `http://localhost:3001`
+- [ ] Frontend running on `http://localhost:5173`
 
 ---
 
-## Troubleshooting
+## 🤝 Contributing
 
-### Port Already in Use
-
-If port 5000 or 5173 is already in use:
-
-```bash
-# Kill process on port 5000 (Windows)
-netstat -ano | findstr :5000
-taskkill /PID <PID> /F
-
-# Kill process on port 5000 (Mac/Linux)
-lsof -ti:5000 | xargs kill -9
-```
-
-### Database Connection Error
-
-1. Verify PostgreSQL is running
-2. Check `DATABASE_URL` in `.env.local` is correct
-3. Ensure database `library_manager` exists
-4. Verify username/password are correct
-
-### pnpm not found
-
-```bash
-# Install pnpm globally
-npm install -g pnpm
-
-# Verify installation
-pnpm --version
-```
-
-### Dependencies not installing
-
-```bash
-# Clear cache and reinstall
-pnpm store prune
-pnpm install
-```
+1. Fork the repository
+2. Create your feature branch (`git checkout -b feature/AmazingFeature`)
+3. Commit your changes (`git commit -m 'Add AmazingFeature'`)
+4. Push to the branch (`git push origin feature/AmazingFeature`)
+5. Open a Pull Request
 
 ---
 
-## Development Workflow
+## 📄 License
 
-1. **Start Backend:**
-
-   ```bash
-   pnpm --filter api-server run dev
-   ```
-
-2. **Start Frontend (new terminal):**
-
-   ```bash
-   pnpm --filter library-app run dev
-   ```
-
-3. **Make Changes:**
-   - Both frontend and backend support hot-reload
-   - Changes are automatically reflected in the browser
-
-4. **Test Your Changes:**
-   - Open `http://localhost:5173` in your browser
-   - Make API calls to `http://localhost:5000/api`
+This project is licensed under the MIT License.
 
 ---
 
-## Building for Production
+<div align="center">
 
-### Build Backend
+Made with ❤️ by **nh7k**
 
-```bash
-pnpm --filter api-server run build
-```
+⭐ Star this repo if you found it helpful!
 
-### Build Frontend
-
-```bash
-pnpm --filter library-app run build
-```
-
-Both create optimized production builds.
-
----
-
-## Additional Resources
-
-- [Node.js Documentation](https://nodejs.org/docs/)
-- [Express.js Guide](https://expressjs.com/)
-- [React Documentation](https://react.dev/)
-- [Vite Documentation](https://vitejs.dev/)
-- [PostgreSQL Documentation](https://www.postgresql.org/docs/)
-- [Drizzle ORM](https://orm.drizzle.team/)
-- [pnpm Documentation](https://pnpm.io/)
-
----
-
-## Support
-
-For issues or questions, please refer to the project documentation or create an issue in the repository.
-
----
-
-**Last Updated:** April 2026
+</div>
